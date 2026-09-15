@@ -1,10 +1,10 @@
-def calculate_thresholds(zscore, lower_percentile=0.05, upper_percentile=0.95):
+def calculate_thresholds(formation_zscore, lower_percentile=0.05, upper_percentile=0.95):
     """
     Calculate lower and upper z-score thresholds from formation data.
 
     Parameters
     ----------
-    zscore : pandas.Series
+    formation_zscore : pandas.Series
         Formation-period z-score series.
     lower_percentile : float, default=0.05
         Lower percentile used for the entry threshold.
@@ -17,35 +17,16 @@ def calculate_thresholds(zscore, lower_percentile=0.05, upper_percentile=0.95):
         Lower and upper z-score thresholds.
     """
 
-    zscore = zscore.dropna()
+    formation_zscore = formation_zscore.dropna()
 
-    lower_threshold = zscore.quantile(lower_percentile)
-    upper_threshold = zscore.quantile(upper_percentile)
+    lower_threshold = formation_zscore.quantile(lower_percentile)
+    upper_threshold = formation_zscore.quantile(upper_percentile)
+    formation_median = formation_zscore.quantile(0.50)
 
-    return lower_threshold, upper_threshold
+    return lower_threshold, upper_threshold,formation_median
 import pandas as pd
 
 
-def get_thresholds(formation_zscores):
-    """
-    Extract trading thresholds from the formation-period z-score data.
-
-    Parameters
-    ----------
-    formation_zscores : list
-        Formation z-score statistics.
-
-    Returns
-    -------
-    tuple
-        Lower threshold, upper threshold, and formation median.
-    """
-
-    lower_threshold = formation_zscores[0][8]
-    upper_threshold = formation_zscores[0][9]
-    formation_median = formation_zscores[0][7].quantile(0.5)
-
-    return lower_threshold, upper_threshold, formation_median
 
 
 def initialize_position_dataframe(trading_zscore):
@@ -98,7 +79,7 @@ def generate_signals(trading_zscore, formation_zscores, max_holding_period):
 
     # Get formation-period thresholds
     lower_threshold, upper_threshold, formation_median = (
-        get_thresholds(formation_zscores)
+        calculate_thresholds(formation_zscores)
     )
 
     # Create output DataFrame
